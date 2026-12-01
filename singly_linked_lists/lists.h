@@ -3,6 +3,9 @@
 #include <stddef.h>
 /**
 * struct list_s - data structure that defines each node
+* @str: stores the strings data
+* @len: stores the length of the string
+* @next: points to the next node
 */
 typedef struct list_s
 {
