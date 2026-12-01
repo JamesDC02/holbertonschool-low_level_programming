@@ -2,7 +2,7 @@
 #define LIST_H
 #include <stddef.h>
 /**
-* list_s - data structure that defines each node
+* struct list_s - data structure that defines each node
 */
 typedef struct list_s
 {
