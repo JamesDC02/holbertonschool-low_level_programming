@@ -10,8 +10,31 @@ As there are no calls to malloc, calloc, realloc or free; heap allocation and de
 I used Gemini to generate a step by step memory map and it returned 6 steps on tracking stack frames & local variables, heap allocations, pointer values & aliases, and object lifetimes. The 6 steps are:
 
 1. Enter main and call walk\_stack(0, 3) (lines 32–35, 19–21)
+2. Call dump\_frame("enter", 0) and return from it (lines 22, 4–17)
+3. Print marker\_0, evaluate 0 < 3, and recurse to depth = 1 (lines 23, 25–26)
+4. Recurse through depth = 1, 2, and 3 to the base case (lines 21–26 repeated)
+5. Unwind from depth = 3 back to depth = 0 (lines 28–30)
+6. Return from walk\_stack(0, 3) and exit main (lines 35–37)
+
+It observes that there is no heap allocation and a pointer is initialized in step 2, is called in each dump\_frame in step 4 then dies in each exit in step 5. Depth, max\_depth and marker begin in step one and are alive until line 30.
+
+Gemini claimed that walk\_stack overwrites one marker variable. However, a separate stack frame with its own marker is allocated during each call.
 
 #### heap\_example
+In this program, two structures (Person) are created on the heap and both have their own name string. The memory of Bob is freed, while Alice’s memory leaks. This is caused by Alice’s name not being freed before the struct gets freed. There are no recursive calls and there are 4 pointer assignments, but no reassignments.
+
+Gemini returned a 7 step memory map:
+1. Enter main and initialize pointer locals (lines 44–49)
+2. Allocate Alice on the heap via person\_new("Alice", 30) (lines 51, 10–34)
+3. Allocate Bob on the heap via person\_new("Bob", 41) (lines 52, 10–34)
+4. Check pointers and print addresses/values (lines 54–65)
+5. Free Bob's name and struct in order (lines 66–67)
+6. Partially free Alice and leak alice-\>name (lines 69, 36–42)
+7. Return 0 from main and exit process (lines 71–72)
+
+Alice and Bob's lifetimes begin in step 1 and remain alive until the return on line 71. Heap is allocated from step 2 until bob-\>name is freed in step 5. On the final step A\_name is still unfreed and a leak occurs.
+
+Gemini claimed that person\_free\_partial(alice) frees the Person struct and alice-\>name. However, it only calls it on Person struct.
 
 #### aliasing\_example
 
