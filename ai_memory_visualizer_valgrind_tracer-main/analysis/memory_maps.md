@@ -38,8 +38,16 @@ Gemini claimed that person\_free\_partial(alice) frees the Person struct and ali
 
 #### aliasing\_example
 
-#### crash\_example
+In this program an array is created on the heap with 5 elements. There are two pointers, a and b which point to the array. Through a, the array is freed. This causes a use-after-free bug, due to b pointing to memory that no longer exists. There are no recursive calls and no pointer reassignments.
 
-#### Recursive calls
+Gemini returned a 6 step memory map:
+1. Enter main and initialize stack locals (lines 22–28)
+2. Allocate and populate the heap array in make\_numbers(5) (lines 30, 4–20)
+3. Create alias b = a and print initial values (lines 31–36)
+4. Free Heap Block #1 through pointer a (lines 38–40)
+5. Commit use-after-free read and write via dangling alias b (lines 42–45)
+6. Return 0 from main and exit process (lines 47–48)
 
--stack_\example.c: line 26
+There is 1 heap block which gets freed once at line 38. There are 4 pointer assignments and 0 reassignments. Variables a, b and n = 5 are pushed in main. Those variables start their lifetime and are alive until main returns on line 47. In step 4 the 1 heap block is freed and due to b not being set to NULL, becomes a dangling pointer. In step 5, use-after-free, invalid read and invalid write occurs on lines 42, 44 and 45.
+
+Gemini claims that free(a) makes b = NULL. It doesn’t modify b, leaving it dangling.
