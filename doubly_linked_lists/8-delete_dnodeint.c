@@ -1,4 +1,5 @@
 #include "lists.h"
+#include <stdlib.h>
 /**
 * @head: double pointer to first node
 * @index: index of node to delete
@@ -7,7 +8,7 @@
 
 int delete_dnodeint_at_index(dlistint_t **head, unsigned int index)
 {
-	dlistint_t temp;
+	dlistint_t *temp;
 	unsigned int i = 0;
 
 	if (head == NULL || *head == NULL)
