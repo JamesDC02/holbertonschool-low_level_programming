@@ -54,14 +54,14 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 		ht == NULL ||
 		ht->array == NULL ||
 		key == NULL ||
-		value != NULL ||
+		value == NULL ||
 		ht->size == 0 ||
 		*key == '\0')
 	{
 		return (0);
 	}
 
-	index = key_index ((const unsigned char *)key, ht->size);
+	index = key_index((const unsigned char *)key, ht->size);
 	current = ht->array[index];
 	while (current != NULL)
 	{
@@ -72,13 +72,13 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 				return (0);
 			free(current->value);
 			current->value = value_dup;
-			return (0);
+			return (1);
 		}
 		current = current->next;
 	}
 	new_node = add_node(key, value);
 	if (new_node == NULL)
-		return (1);
+		return (0);
 
 	new_node->next = ht->array[index];
 	ht->array[index] = new_node;
