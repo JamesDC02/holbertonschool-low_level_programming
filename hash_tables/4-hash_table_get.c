@@ -1,7 +1,7 @@
 #include "hash_tables.h"
 #include <string.h>
 /**
-* hash_table - retrieve a value associated with a key
+* hash_table_get - retrieve a value associated with a key
 * @ht: hash table to look for
 * @key: key to look for
 * Return: value associated or NULL if key can't be found
