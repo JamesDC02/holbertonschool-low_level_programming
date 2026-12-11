@@ -51,9 +51,9 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 	char *value_dup;
 
 	if (
-		ht != NULL ||
-		ht->array != NULL ||
-		key != NULL ||
+		ht == NULL ||
+		ht->array == NULL ||
+		key == NULL ||
 		value != NULL ||
 		ht->size == 0 ||
 		*key == '\0')
@@ -69,10 +69,10 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 		{
 			value_dup = strdup(value);
 			if (value_dup == NULL)
-				return (1);
+				return (0);
 			free(current->value);
 			current->value = value_dup;
-			return (1);
+			return (0);
 		}
 		current = current->next;
 	}
