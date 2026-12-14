@@ -17,6 +17,38 @@ void close_fd(int fd)
 }
 
 /**
+* copy - copies file bytes
+* @fd_from: file descriptor source
+* @fd_to: file descriptor destination
+* @file_from: filename source for error
+* @file_to: filename destination for error
+*/
+void copy(int fd_from, int fd_to, char *file_from, char *file_to)
+{
+	ssize_t n_read, n_write;
+	char buf[1024];
+
+	while ((n_read = read(fd_from, buf, 1024)) > 0)
+	{
+		n_write = write(fd_to, buf, n_read);
+		if (n_write < 0 || n_write != n_read)
+		{
+			close(fd_from);
+			close(fd_to);
+			dprintf(STDERR_FILENO, "Error: Can't write to %s\n", file_to);
+			exit(99);
+		}
+	}
+	if (n_read < 0)
+	{
+		close(fd_from);
+		close(fd_to);
+		dprintf(STDERR_FILENO, "ErrorR: Can't read from file %s\n", file_from);
+		exit(98);
+	}
+}
+
+/**
 * main - copies contents of a file to another file
 * @argc: argument count
 * @argv: argument vector
@@ -26,8 +58,6 @@ void close_fd(int fd)
 int main(int argc, char **argv)
 {
 	int fd_from, fd_to;
-	ssize_t n_read, n_write;
-	char buf[1024];
 
 	if (argc != 3)
 	{
@@ -49,30 +79,7 @@ int main(int argc, char **argv)
 		dprintf(STDERR_FILENO, "Error: Can't write to %s\n", argv[2]);
 		exit(99);
 	}
-
-	while ((n_read = read(fd_from, buf, 1024)) > 0)
-	{
-		n_write = write(fd_to, buf, n_read);
-		if (n_read < 0)
-		{
-			dprintf(STDERR_FILENO, "Error: Can't read from file %s\n", argv[1]);
-			exit(98);
-		}
-		if (n_write < 0 || n_write != n_read)
-		{
-			close(fd_from);
-			close(fd_to);
-			dprintf(STDERR_FILENO, "Error: Can't write to %s\n", argv[2]);
-			exit(99);
-		}
-	}
-	if (n_read < 0)
-	{
-		close(fd_from);
-		close(fd_to);
-		dprintf(STDERR_FILENO, "ErrorR: Can't read from file %s\n", argv[1]);
-		exit(98);
-	}
+	copy(fd_from, fd_to, argv[1], argv[2]);
 	close_fd(fd_from);
 	close_fd(fd_to);
 	return (0);
