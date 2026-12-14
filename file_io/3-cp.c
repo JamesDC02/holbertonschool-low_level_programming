@@ -3,14 +3,25 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+/**
+* close_fd - closes file descriptor
+* @fd: file descriptor to close
+*/
 void close_fd(int fd)
 {
 	if (close(fd) < 0)
 	{
-		dprintf(STDERR_FILENO, "ERROR: Can't close fd %d\n", fd);
+		dprintf(STDERR_FILENO, "Error: Can't close fd %d\n", fd);
 		exit(100);
 	}
 }
+
+/**
+* main - copies contents of a file to another file
+* @argc: argument count
+* @argv: argument vector
+* Return: 0 on success
+*/
 
 int main(int argc, char **argv)
 {
@@ -27,7 +38,7 @@ int main(int argc, char **argv)
 	fd_from = open(argv[1], O_RDONLY);
 	if (fd_from < 0)
 	{
-		dprintf(STDERR_FILENO, "ERROR: Can't read from file %s\n", argv[1]);
+		dprintf(STDERR_FILENO, "Error: Can't read from file %s\n", argv[1]);
 		exit(98);
 	}
 
@@ -35,7 +46,7 @@ int main(int argc, char **argv)
 	if (fd_to < 0)
 	{
 		close(fd_from);
-		dprintf(STDERR_FILENO, "ERROR: Can't write to %s\n", argv[2]);
+		dprintf(STDERR_FILENO, "Error: Can't write to %s\n", argv[2]);
 		exit(99);
 	}
 
@@ -44,14 +55,14 @@ int main(int argc, char **argv)
 		n_write = write(fd_to, buf, n_read);
 		if (n_read < 0)
 		{
-			dprintf(STDERR_FILENO, "ERROR: Can't read from file %s\n", argv[1]);
+			dprintf(STDERR_FILENO, "Error: Can't read from file %s\n", argv[1]);
 			exit(98);
 		}
 		if (n_write < 0 || n_write != n_read)
 		{
 			close(fd_from);
 			close(fd_to);
-			dprintf(STDERR_FILENO, "ERROR: Can't write to %s\n", argv[2]);
+			dprintf(STDERR_FILENO, "Error: Can't write to %s\n", argv[2]);
 			exit(99);
 		}
 	}
@@ -59,7 +70,7 @@ int main(int argc, char **argv)
 	{
 		close(fd_from);
 		close(fd_to);
-		dprintf(STDERR_FILENO, "ERROR: Can't read from file %s\n", argv[1]);
+		dprintf(STDERR_FILENO, "ErrorR: Can't read from file %s\n", argv[1]);
 		exit(98);
 	}
 	close_fd(fd_from);
